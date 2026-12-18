@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  code     String        @id
+  name     String
+  type     String
+  normal   String
+  subgroup String
+  lines    JournalLine[]
+}
+
+model Contact {
+  id    String  @id
+  name  String
+  type  String
+  phone String?
+}
+
+model Transaction {
+  id          String        @id
+  date        String
+  ref         String?
+  description String
+  category    String
+  contact     String?
+  source      String
+  createdAt   DateTime      @default(now())
+  lines       JournalLine[]
+}
+
+model JournalLine {
+  id            Int         @id @default(autoincrement())
+  transactionId String
+  accountCode   String
+  accountName   String
+  debit         Float       @default(0)
+  credit        Float       @default(0)
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  account       Account     @relation(fields: [accountCode], references: [code])
+}
