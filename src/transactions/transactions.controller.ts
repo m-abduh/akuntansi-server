@@ -26,10 +26,17 @@ export class TransactionsController {
     });
   }
 
+  private async resolveContactId(userId: string, contactId?: string | null) {
+    if (!contactId) return null;
+    const owned = await this.prisma.contact.findFirst({ where: { id: contactId, userId }, select: { id: true } });
+    return owned?.id ?? null;
+  }
+
   @Post()
   async create(@Req() req: any, @Body() body: Partial<Transaction>) {
     const userId = this.uid(req);
     const ref = body.ref || (await this.nextRef(userId));
+    const contactId = await this.resolveContactId(userId, (body as any).contactId ?? null);
     return this.prisma.transaction.create({
       data: {
         userId,
@@ -38,6 +45,7 @@ export class TransactionsController {
         description: body.description || '',
         category: body.category || 'Umum',
         contact: body.contact ?? null,
+        contactId,
         source: (body.source as any) || 'manual',
         lines: {
           create: (body.lines || []).map((l) => ({
@@ -55,6 +63,7 @@ export class TransactionsController {
   @Put(':id')
   async update(@Req() req: any, @Param('id') id: string, @Body() body: Partial<Transaction>) {
     const userId = this.uid(req);
+    const contactId = await this.resolveContactId(userId, (body as any).contactId ?? null);
     return this.prisma.$transaction(async (tx) => {
       const owned = await tx.transaction.findFirst({ where: { id, userId } });
       if (!owned) throw new Error('Not found');
@@ -67,6 +76,7 @@ export class TransactionsController {
           description: body.description || '',
           category: body.category || 'Umum',
           contact: body.contact ?? null,
+          contactId,
           source: (body.source as any) || 'manual',
           lines: {
             create: (body.lines || []).map((l) => ({
@@ -88,3 +98,5 @@ export class TransactionsController {
     return { ok: true };
   }
 }
+
+

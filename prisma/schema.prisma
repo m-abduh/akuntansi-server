@@ -45,16 +45,17 @@ model Account {
 }
 
 model Contact {
-  id      String  @id @default(cuid())
-  userId  String?
-  name    String
-  type    String
-  phone   String?
-  email   String?
-  address String?
-  company String?
-  notes   String?
-  user    User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id           String        @id @default(cuid())
+  userId       String?
+  name         String
+  type         String
+  phone        String?
+  email        String?
+  address      String?
+  company      String?
+  notes        String?
+  user         User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
 
   @@index([userId])
 }
@@ -67,12 +68,15 @@ model Transaction {
   description String
   category    String
   contact     String?
+  contactId   String?
   source      String
   createdAt   DateTime      @default(now())
   lines       JournalLine[]
   user        User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contactRef  Contact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
 
   @@index([userId, date])
+  @@index([contactId])
 }
 
 model JournalLine {
@@ -97,3 +101,4 @@ model Record {
 
   @@index([userId, module])
 }
+

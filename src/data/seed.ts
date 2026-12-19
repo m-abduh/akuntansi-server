@@ -2,7 +2,7 @@ export type AccountType = 'asset' | 'liability' | 'equity' | 'revenue' | 'expens
 export interface Account { code: string; name: string; type: AccountType; normal: 'debit' | 'credit'; subgroup: string; }
 export interface JournalLine { accountCode: string; accountName: string; debit: number; credit: number; }
 export type TxSource = 'manual' | 'voice' | 'ai';
-export interface Transaction { id: string; date: string; ref?: string; description: string; category: string; contact?: string; lines: JournalLine[]; source: TxSource; }
+export interface Transaction { id: string; date: string; ref?: string; description: string; category: string; contact?: string; contactId?: string; lines: JournalLine[]; source: TxSource; }
 export interface Contact { id: string; name: string; type: 'customer' | 'supplier'; phone?: string; }
 
 export const ACCOUNTS: Account[] = [
