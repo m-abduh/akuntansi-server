@@ -15,7 +15,7 @@ async function bootstrap() {
       "http://localhost:3001",
     ],
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Business-Id"],
   });
   const prisma = app.get(PrismaService);
   app.useGlobalGuards(new AuthGuard(prisma), new BusinessGuard(prisma));

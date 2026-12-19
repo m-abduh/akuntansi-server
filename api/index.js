@@ -13,7 +13,7 @@ function buildHandler() {
       app.enableCors({
         origin: ['https://tunggu.id', 'https://www.tunggu.id', 'http://localhost:3000', 'http://localhost:3001'],
         methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-        allowedHeaders: ['Content-Type', 'Authorization'],
+        allowedHeaders: ['Content-Type', 'Authorization', 'X-Business-Id'],
       });
       const prisma = app.get(PrismaService);
       const prisma = nestApp.get(PrismaService);
