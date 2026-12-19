@@ -16,7 +16,8 @@ function buildHandler() {
         allowedHeaders: ['Content-Type', 'Authorization'],
       });
       const prisma = app.get(PrismaService);
-      app.useGlobalGuards(new AuthGuard(prisma));
+      const prisma = nestApp.get(PrismaService);
+    nestApp.useGlobalGuards(new AuthGuard(prisma), new BusinessGuard(prisma));
       return app.init();
     })
     .then((app) => {
@@ -35,3 +36,6 @@ module.exports = async function handler(req, res) {
   const fn = await cachedHandler;
   return fn(req, res);
 };
+
+
+

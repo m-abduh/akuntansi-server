@@ -8,10 +8,11 @@ export class ContactsController {
   constructor(private prisma: PrismaService) {}
 
   private uid(req: any) { return req.user.id as string; }
+  private bid(req: any) { return req.businessId as string; }
 
   @Get()
   findAll(@Req() req: any) {
-    return this.prisma.contact.findMany({ where: { userId: this.uid(req) }, orderBy: { name: 'asc' } });
+    return this.prisma.contact.findMany({ where: { userId: this.uid(req), businessId: this.bid(req) }, orderBy: { name: 'asc' } });
   }
 
   @Post()
@@ -20,6 +21,7 @@ export class ContactsController {
     return this.prisma.contact.create({
       data: {
         userId: this.uid(req),
+        businessId: this.bid(req),
         name: data.name,
         type: data.type,
         phone: data.phone ?? null,
@@ -34,7 +36,7 @@ export class ContactsController {
   @Put(':id')
   async update(@Req() req: any, @Param('id') id: string, @Body() body: Partial<Contact>) {
     const data = contactSchema.partial().parse(body);
-    const owned = await this.prisma.contact.findFirst({ where: { id, userId: this.uid(req) } });
+    const owned = await this.prisma.contact.findFirst({ where: { id, userId: this.uid(req), businessId: this.bid(req) } });
     if (!owned) return null;
     return this.prisma.contact.update({
       where: { id },
@@ -52,7 +54,7 @@ export class ContactsController {
 
   @Delete(':id')
   async remove(@Req() req: any, @Param('id') id: string) {
-    await this.prisma.contact.deleteMany({ where: { id, userId: this.uid(req) } });
+    await this.prisma.contact.deleteMany({ where: { id, userId: this.uid(req), businessId: this.bid(req) } });
     return { ok: true };
   }
 }

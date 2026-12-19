@@ -18,6 +18,7 @@ model User {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
   sessions     Session[]
+  businesses   Business[]
   contacts     Contact[]
   transactions Transaction[]
   records      Record[]
@@ -35,6 +36,21 @@ model Session {
   @@index([expiresAt])
 }
 
+model Business {
+  id           String        @id @default(cuid())
+  userId       String
+  name         String
+  type         String        @default("business")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contacts     Contact[]
+  transactions Transaction[]
+  records      Record[]
+
+  @@index([userId])
+}
+
 model Account {
   code     String        @id
   name     String
@@ -47,6 +63,7 @@ model Account {
 model Contact {
   id           String        @id @default(cuid())
   userId       String?
+  businessId   String?
   name         String
   type         String
   phone        String?
@@ -55,14 +72,17 @@ model Contact {
   company      String?
   notes        String?
   user         User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business     Business?     @relation(fields: [businessId], references: [id], onDelete: Cascade)
   transactions Transaction[]
 
   @@index([userId])
+  @@index([businessId])
 }
 
 model Transaction {
   id          String        @id @default(cuid())
   userId      String?
+  businessId  String?
   date        String
   ref         String?
   description String
@@ -73,9 +93,11 @@ model Transaction {
   createdAt   DateTime      @default(now())
   lines       JournalLine[]
   user        User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business    Business?     @relation(fields: [businessId], references: [id], onDelete: Cascade)
   contactRef  Contact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
 
   @@index([userId, date])
+  @@index([businessId, date])
   @@index([contactId])
 }
 
@@ -91,14 +113,17 @@ model JournalLine {
 }
 
 model Record {
-  id        String   @id @default(cuid())
-  userId    String?
-  module    String
-  data      Json
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id         String    @id @default(cuid())
+  userId     String?
+  businessId String?
+  module     String
+  data       Json
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  user       User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
   @@index([userId, module])
+  @@index([businessId, module])
 }
 

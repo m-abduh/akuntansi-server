@@ -2,6 +2,7 @@
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module.js";
 import { AuthGuard } from "./common/auth.guard.js";
+import { BusinessGuard } from "./common/business.guard.js";
 import { PrismaService } from "./prisma/prisma.service.js";
 
 async function bootstrap() {
@@ -17,9 +18,13 @@ async function bootstrap() {
     allowedHeaders: ["Content-Type", "Authorization"],
   });
   const prisma = app.get(PrismaService);
-  app.useGlobalGuards(new AuthGuard(prisma));
+  app.useGlobalGuards(new AuthGuard(prisma), new BusinessGuard(prisma));
   const port = process.env.PORT ? Number(process.env.PORT) : 3001;
   await app.listen(port);
   console.log("Server running on http://localhost:" + port);
 }
 bootstrap();
+
+
+
+
