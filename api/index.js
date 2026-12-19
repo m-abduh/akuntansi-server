@@ -1,24 +1,37 @@
-import "reflect-metadata";
-import { NestFactory } from "@nestjs/core";
-import { AppModule } from "../dist/app.module.js";
+﻿require('reflect-metadata');
 
-let server = null;
+let cachedHandler;
 
-async function getApp() {
-  if (!server) {
-    const app = await NestFactory.create(AppModule);
-    app.enableCors({
-      origin: ["https://tunggu.id", "https://www.tunggu.id", "http://localhost:3000", "http://localhost:3001"],
-      methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-      allowedHeaders: ["Content-Type", "Authorization"],
+function buildHandler() {
+  const { NestFactory } = require('@nestjs/core');
+  const { AppModule } = require('../dist/app.module.js');
+  const { AuthGuard } = require('../dist/common/auth.guard.js');
+  const { PrismaService } = require('../dist/prisma/prisma.service.js');
+
+  return NestFactory.create(AppModule)
+    .then((app) => {
+      app.enableCors({
+        origin: ['https://tunggu.id', 'https://www.tunggu.id', 'http://localhost:3000', 'http://localhost:3001'],
+        methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization'],
+      });
+      const prisma = app.get(PrismaService);
+      app.useGlobalGuards(new AuthGuard(prisma));
+      return app.init();
+    })
+    .then((app) => {
+      const server = app.getHttpAdapter().getInstance();
+      return (req, res) => server(req, res);
     });
-    await app.init();
-    server = app.getHttpAdapter().getInstance();
-  }
-  return server;
 }
 
-export default async function handler(req, res) {
-  const app = await getApp();
-  return app(req, res);
-}
+module.exports = async function handler(req, res) {
+  if (!cachedHandler) {
+    cachedHandler = buildHandler().catch((err) => {
+      cachedHandler = undefined;
+      throw err;
+    });
+  }
+  const fn = await cachedHandler;
+  return fn(req, res);
+};

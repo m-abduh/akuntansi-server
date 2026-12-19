@@ -8,6 +8,33 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  name         String?
+  picture      String?
+  googleId     String?       @unique
+  role         String        @default("admin")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  sessions     Session[]
+  contacts     Contact[]
+  transactions Transaction[]
+  records      Record[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
 model Account {
   code     String        @id
   name     String
@@ -18,14 +45,23 @@ model Account {
 }
 
 model Contact {
-  id    String  @id
-  name  String
-  type  String
-  phone String?
+  id      String  @id @default(cuid())
+  userId  String?
+  name    String
+  type    String
+  phone   String?
+  email   String?
+  address String?
+  company String?
+  notes   String?
+  user    User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Transaction {
-  id          String        @id
+  id          String        @id @default(cuid())
+  userId      String?
   date        String
   ref         String?
   description String
@@ -34,6 +70,9 @@ model Transaction {
   source      String
   createdAt   DateTime      @default(now())
   lines       JournalLine[]
+  user        User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
 }
 
 model JournalLine {
@@ -45,4 +84,16 @@ model JournalLine {
   credit        Float       @default(0)
   transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
   account       Account     @relation(fields: [accountCode], references: [code])
+}
+
+model Record {
+  id        String   @id @default(cuid())
+  userId    String?
+  module    String
+  data      Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, module])
 }
